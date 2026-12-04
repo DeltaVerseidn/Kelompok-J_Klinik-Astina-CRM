@@ -97,6 +97,34 @@ class AdminController extends Controller
         return back()->with('toast_success', 'Pasien Dikonfirmasi & Masuk ke Data Pasien');
     }
 
+    public function jadwalKontrol()
+    {
+        $hariIni = Carbon::today()->toDateString();
+        $besok = Carbon::tomorrow()->toDateString();
+
+        // Pasien SUDAH DIVERIFIKASI yang jadwalnya HARI INI (same-day) maupun BESOK (H-1)
+        $jadwalBesok = Reservation::where('status_verifikasi', 'Sudah Dikonfirmasi')
+            ->whereBetween('tanggal_kunjungan', [$hariIni, $besok])
+            ->orderBy('tanggal_kunjungan', 'asc')
+            ->orderBy('sesi_jam', 'asc')
+            ->paginate(9);
+
+        return view('admin.kontrol', compact('jadwalBesok'));
+    }
+
+    public function followUp()
+    {
+        $kemarin = Carbon::yesterday();
+
+        // Pasien SUDAH DIVERIFIKASI yang sudah melewati jadwal pelayanan KEMARIN (H+1)
+        $pasienKemarin = Reservation::where('status_verifikasi', 'Sudah Dikonfirmasi')
+            ->whereDate('tanggal_kunjungan', $kemarin)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('admin.followup', compact('pasienKemarin'));
+    }
+
     public function dataPasien(Request $request)
     {
         $hariIni = Carbon::today()->toDateString();
