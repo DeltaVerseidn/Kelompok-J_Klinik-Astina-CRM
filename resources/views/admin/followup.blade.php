@@ -5,13 +5,13 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Banner Hijau Tua sesuai Figma -->
-    <div class="bg-[#0B3B17] text-white p-5 sm:p-6 rounded-2xl shadow-sm space-y-2">
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-900/80 border border-emerald-500 text-emerald-300 text-xs font-semibold">
+    <!-- Banner Biru Navy Senada Sidebar -->
+    <div class="bg-[#1A2E3B] text-white p-5 sm:p-6 rounded-2xl shadow-sm space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#243E4F] border border-slate-400/50 text-slate-100 text-xs font-semibold">
             Layanan Pasca Tindakan
         </span>
         <h2 class="text-lg sm:text-xl font-bold">Pemantauan Kondisi Pasien (H+1 Pasca Pelayanan)</h2>
-        <p class="text-xs sm:text-sm text-emerald-100">Kirim pesan otomatis untuk menanyakan kondisi kesehatan Ibu dan Bayi sehari setelah pemeriksaan/tindakan.</p>
+        <p class="text-xs sm:text-sm text-slate-200">Kirim pesan otomatis untuk menanyakan kondisi kesehatan Ibu dan Bayi sehari setelah pemeriksaan/tindakan.</p>
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
