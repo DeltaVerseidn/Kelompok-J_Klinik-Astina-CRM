@@ -29,4 +29,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     // Endpoint WhatsApp CRM One-Click (AJAX dari Pop-up)
     Route::post('/crm/send-wa', [CrmController::class, 'sendWhatsapp'])->name('admin.crm.send');
+
+    Route::put('/admin/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
+Route::delete('/admin/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
 });

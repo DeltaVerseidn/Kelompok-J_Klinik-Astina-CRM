@@ -197,4 +197,55 @@ class AdminController extends Controller
 
         return redirect()->route('admin.verifikasi')->with('success', 'Data pasien berhasil ditambahkan, silakan lakukan verifikasi.');
     }
+
+    public function updatePasien(Request $request, $id)
+    {
+        $request->validate([
+            'nama_pasien' => 'required|string|max:255',
+            'no_wa' => 'required|string|max:20',
+            'kategori_layanan' => 'required|string',
+            'tanggal_kunjungan' => 'required|date',
+            'sesi_jam' => 'required|string',
+            'keluhan' => 'nullable|string',
+        ]);
+
+        $pasien = Reservation::findOrFail($id);
+
+        // Otomatis perbarui dokter penanggung jawab jika kategori layanan diubah
+        $layanan = $request->kategori_layanan;
+        if (str_contains($layanan, 'Anak') || str_contains($layanan, 'Imunisasi') || str_contains($layanan, 'Perinatologi') || str_contains($layanan, 'Gizi')) {
+            $dokter = 'dr. Andita Delifauzan Syabana, Sp.A';
+        } elseif (str_contains($layanan, 'Poli Umum')) {
+            $dokter = 'dr. Umi Fatmah';
+        } else {
+            $dokter = 'dr. Iwan Irawan, Sp.OG';
+        }
+
+        // Cek apakah tanggal kunjungan berubah
+        $tanggalLama = Carbon::parse($pasien->tanggal_kunjungan)->toDateString();
+        $tanggalBaru = Carbon::parse($request->tanggal_kunjungan)->toDateString();
+        $tanggalBerubah = $tanggalLama !== $tanggalBaru;
+
+        $pasien->update([
+            'nama_pasien' => $request->nama_pasien,
+            'no_wa' => $request->no_wa,
+            'kategori_layanan' => $layanan,
+            'dokter' => $dokter,
+            'tanggal_kunjungan' => $tanggalBaru,
+            'sesi_jam' => $request->sesi_jam,
+            'keluhan' => $request->keluhan,
+            // Jika jadwal digeser ke tanggal baru, reset status_crm ke 'Siap Kirim Pesan'
+            'status_crm' => $tanggalBerubah ? 'Siap Kirim Pesan' : $pasien->status_crm,
+        ]);
+
+        return back()->with('toast_success', 'Data pasien berhasil diperbarui dan disinkronkan.');
+    }
+
+    public function deletePasien($id)
+    {
+        $pasien = Reservation::findOrFail($id);
+        $pasien->delete();
+
+        return back()->with('toast_success', 'Data pasien berhasil dihapus.');
+    }
 }

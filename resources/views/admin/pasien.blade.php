@@ -46,7 +46,7 @@
         </form>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
+            <table class="w-full text-left border-collapse min-w-[780px]">
                 <thead>
                     <tr class="border-b border-slate-200 text-slate-800 text-sm font-bold">
                         <th class="py-3 px-4">No</th>
@@ -76,19 +76,42 @@
                             </span>
                         </td>
                         <td class="py-4 px-4 text-center">
-                            <button type="button"
-                                onclick="openModalWa(this)"
-                                data-id="{{ $pasien->id }}"
-                                data-nama="{{ $pasien->nama_pasien }}"
-                                data-wa="{{ $pasien->no_wa }}"
-                                data-layanan="{{ $pasien->kategori_layanan }}"
-                                data-dokter="{{ $pasien->dokter }}"
-                                data-tanggal="{{ \Carbon\Carbon::parse($pasien->tanggal_kunjungan)->format('d/m/Y') }}"
-                                data-sesi="{{ $pasien->sesi_jam }}"
-                                data-jenis="Pesan CRM"
-                                class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-400 hover:bg-emerald-600 hover:text-white transition whitespace-nowrap">
-                                Kirim WA
-                            </button>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button"
+                                    onclick="openModalWa(this)"
+                                    data-id="{{ $pasien->id }}"
+                                    data-nama="{{ $pasien->nama_pasien }}"
+                                    data-wa="{{ $pasien->no_wa }}"
+                                    data-layanan="{{ $pasien->kategori_layanan }}"
+                                    data-dokter="{{ $pasien->dokter }}"
+                                    data-tanggal="{{ \Carbon\Carbon::parse($pasien->tanggal_kunjungan)->format('d/m/Y') }}"
+                                    data-sesi="{{ $pasien->sesi_jam }}"
+                                    data-jenis="Pesan CRM"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-400 hover:bg-emerald-600 hover:text-white transition whitespace-nowrap">
+                                    Kirim WA
+                                </button>
+
+                                <button type="button"
+                                    onclick="openModalEditPasien(this)"
+                                    data-id="{{ $pasien->id }}"
+                                    data-nama="{{ $pasien->nama_pasien }}"
+                                    data-wa="{{ $pasien->no_wa }}"
+                                    data-layanan="{{ $pasien->kategori_layanan }}"
+                                    data-tanggal="{{ \Carbon\Carbon::parse($pasien->tanggal_kunjungan)->format('Y-m-d') }}"
+                                    data-sesi="{{ $pasien->sesi_jam }}"
+                                    data-keluhan="{{ $pasien->keluhan }}"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-400 hover:bg-amber-500 hover:text-white transition whitespace-nowrap">
+                                    Edit
+                                </button>
+
+                                <form action="{{ route('admin.pasien.delete', $pasien->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data pasien {{ $pasien->nama_pasien }}? Data ini juga akan terhapus dari Jadwal Kontrol (H-1) dan Follow-up (H+1).')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-400 hover:bg-rose-600 hover:text-white transition whitespace-nowrap">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -105,4 +128,112 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Edit Pasien -->
+<div id="modalEditPasien" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+            <h3 class="font-bold text-lg text-slate-900">Edit Jadwal & Data Pasien</h3>
+            <button type="button" onclick="closeModalEditPasien()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+        </div>
+
+        <form id="formEditPasien" method="POST" class="space-y-3.5 text-sm">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Pasien</label>
+                <input type="text" name="nama_pasien" id="edit_nama_pasien" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]">
+            </div>
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+                <input type="text" name="no_wa" id="edit_no_wa" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]">
+            </div>
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Jenis Layanan</label>
+                <select name="kategori_layanan" id="edit_kategori_layanan" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]">
+                    <option value="Pemeriksaan Kehamilan (ANC)">Pemeriksaan Kehamilan (ANC)</option>
+                    <option value="USG 2 Dimensi">USG 2 Dimensi</option>
+                    <option value="USG 4 Dimensi HD Live">USG 4 Dimensi HD Live</option>
+                    <option value="Program Hamil">Program Hamil</option>
+                    <option value="Melahirkan (Persalinan)">Melahirkan (Persalinan)</option>
+                    <option value="Pelayanan Vaksin Influenza Ibu Hamil">Pelayanan Vaksin Influenza Ibu Hamil</option>
+                    <option value="KB / Kontrasepsi">KB / Kontrasepsi</option>
+                    <option value="Kesehatan Anak">Kesehatan Anak</option>
+                    <option value="Imunisasi Dasar & Lanjutan">Imunisasi Dasar & Lanjutan</option>
+                    <option value="Perinatologi (Bayi Baru Lahir)">Perinatologi (Bayi Baru Lahir)</option>
+                    <option value="Konsultasi Gizi Anak">Konsultasi Gizi Anak</option>
+                    <option value="Poli Umum">Poli Umum</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Tanggal Kunjungan</label>
+                    <input type="date" name="tanggal_kunjungan" id="edit_tanggal_kunjungan" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Sesi Jam</label>
+                    <select name="sesi_jam" id="edit_sesi_jam" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]">
+                        <option value="Pagi (08:00 - 11:00 WIB)">Pagi (08:00 - 11:00 WIB)</option>
+                        <option value="Siang (14:00 - 16:00 WIB)">Siang (14:00 - 16:00 WIB)</option>
+                        <option value="Malam (19:00 - 21:00 WIB)">Malam (19:00 - 21:00 WIB)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Keluhan / Catatan (Opsional)</label>
+                <textarea name="keluhan" id="edit_keluhan" rows="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1A2E3B]"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeModalEditPasien()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#1A2E3B] text-white font-semibold hover:opacity-95">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModalEditPasien(btn) {
+        const id = btn.getAttribute('data-id');
+        document.getElementById('formEditPasien').action = `/admin/pasien/${id}`;
+        document.getElementById('edit_nama_pasien').value = btn.getAttribute('data-nama');
+        document.getElementById('edit_no_wa').value = btn.getAttribute('data-wa');
+        document.getElementById('edit_tanggal_kunjungan').value = btn.getAttribute('data-tanggal');
+        document.getElementById('edit_keluhan').value = btn.getAttribute('data-keluhan') || '';
+
+        // Set pilihan dropdown layanan (jika ada layanan lama yang belum di list, tetap terpilih)
+        const selectLayanan = document.getElementById('edit_kategori_layanan');
+        const layananVal = btn.getAttribute('data-layanan');
+        let foundLayanan = Array.from(selectLayanan.options).some(opt => opt.value === layananVal);
+        if (!foundLayanan && layananVal) {
+            selectLayanan.add(new Option(layananVal, layananVal));
+        }
+        selectLayanan.value = layananVal;
+
+        // Set pilihan dropdown sesi jam
+        const selectSesi = document.getElementById('edit_sesi_jam');
+        const sesiVal = btn.getAttribute('data-sesi');
+        let foundSesi = Array.from(selectSesi.options).some(opt => opt.value === sesiVal);
+        if (!foundSesi && sesiVal) {
+            selectSesi.add(new Option(sesiVal, sesiVal));
+        }
+        selectSesi.value = sesiVal;
+
+        const modal = document.getElementById('modalEditPasien');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModalEditPasien() {
+        const modal = document.getElementById('modalEditPasien');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
 @endsection
