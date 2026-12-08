@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CrmController;
+use App\Http\Controllers\DoctorController;
 
 // Halaman Publik (Form Pendaftaran Pasien Mandiri & Terima Kasih)
 Route::get('/', [PublicController::class, 'index'])->name('pendaftaran.form');
@@ -33,3 +34,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::put('/admin/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
 Route::delete('/admin/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
 });
+
+// CRUD Data Dokter (Anggota 1)
+    Route::get('/dokter', [DoctorController::class, 'index'])->name('admin.dokter.index');
+    Route::post('/dokter', [DoctorController::class, 'store'])->name('admin.dokter.store');
+    Route::put('/dokter/{id}', [DoctorController::class, 'update'])->name('admin.dokter.update');
+    Route::delete('/dokter/{id}', [DoctorController::class, 'destroy'])->name('admin.dokter.destroy');

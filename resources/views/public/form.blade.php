@@ -73,6 +73,22 @@
                 </div>
             </div>
 
+            <!-- Pilihan Dokter Dinamis dari Database (CRUD Anggota 1) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                    Pilih Dokter & Jadwal Praktik <span class="text-red-500">*</span>
+                </label>
+                <select name="dokter" required
+                    class="w-full px-3.5 sm:px-4 py-2.5 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-[#C58B0F]">
+                    <option value="" disabled selected>-- Pilih Dokter Praktik --</option>
+                    @foreach($doctors as $doc)
+                        <option value="{{ $doc->nama_dokter }}">
+                            {{ $doc->nama_dokter }} — {{ $doc->spesialisasi_poli }} ({{ $doc->jadwal_praktik }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
