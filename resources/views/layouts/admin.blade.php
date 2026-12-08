@@ -70,7 +70,6 @@
                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.template.*') ? 'bg-[#7A6228] text-[#FACC15] border border-[#C58B0F]' : 'text-slate-200 hover:bg-slate-800' }}">
                     <span>💬</span> Template Whatsapp
                 </a>
-
             </nav>
         </div>
 
@@ -121,7 +120,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL POP-UP 1: KIRIM WHATSAPP CRM ONE-CLICK (RESPONSIF)              -->
+    <!-- MODAL POP-UP 1: KIRIM WHATSAPP CRM ONE-CLICK (TERINTEGRASI DB)        -->
     <!-- ===================================================================== -->
     <div id="modalWaCrm" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 overflow-y-auto">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-auto">
@@ -130,7 +129,7 @@
                     <span class="text-emerald-400 text-lg">💬</span>
                     <div>
                         <h3 class="font-bold text-sm sm:text-base">Kirim Pesan WhatsApp CRM</h3>
-                        <p class="text-[11px] sm:text-xs text-slate-300">Terkirim langsung dari web tanpa membuka aplikasi WA</p>
+                        <p class="text-[11px] sm:text-xs text-slate-300">Otomatis terhubung ke template database & WhatsApp Web</p>
                     </div>
                 </div>
                 <button onclick="closeModalWa()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
@@ -152,11 +151,31 @@
                     </div>
                 </div>
 
+                <!-- Pilihan Template Dinamis dari Tabel crm_templates -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-slate-700 uppercase">Template Pesan Otomatis</label>
+                        <label class="text-xs font-bold text-slate-700 uppercase">Pilih Template Pesan</label>
                         <span id="wa_badge_jenis" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Konfirmasi</span>
                     </div>
+                    <select id="wa_pilih_template" onchange="terapkanTemplateWa()"
+                        class="w-full px-3.5 py-2 border border-amber-400 bg-amber-50/40 rounded-xl text-sm font-medium text-slate-800 focus:outline-none">
+                        @php
+                            $daftarTemplateCrm = \App\Models\CrmTemplate::where('status_aktif', 'Aktif')->get();
+                        @endphp
+                        @forelse($daftarTemplateCrm as $tpl)
+                            <option value="{{ $tpl->id }}" data-kategori="{{ $tpl->kategori }}" data-isi="{{ $tpl->isi_pesan }}">
+                                [{{ $tpl->kategori }}] {{ $tpl->judul_template }}
+                            </option>
+                        @empty
+                            <option value="" data-kategori="Umum" data-isi="Halo Ibu/Bapak *{nama_pasien}*, informasi dari *Klinik Utama Astina Purwokerto* terkait jadwal {kategori_layanan} bersama {dokter} pada {tanggal_kunjungan} ({sesi_jam}).">
+                                [Default] Pesan Standar Klinik Astina
+                            </option>
+                        @endforelse
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Isi Pesan WhatsApp (Dapat Diedit)</label>
                     <textarea id="wa_isi_pesan" rows="6" required
                         class="w-full p-3.5 border border-slate-300 rounded-xl text-sm leading-relaxed focus:outline-none focus:border-[#C58B0F]"></textarea>
                 </div>
@@ -176,7 +195,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL POP-UP 2: TAMBAH PASIEN MANUAL OLEH ADMIN (RESPONSIF)           -->
+    <!-- MODAL POP-UP 2: TAMBAH PASIEN MANUAL OLEH ADMIN (TERINTEGRASI DB)     -->
     <!-- ===================================================================== -->
     <div id="modalTambahPasien" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 overflow-y-auto">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-auto">
@@ -206,16 +225,26 @@
                     </div>
                 </div>
 
+                <!-- Pilihan Kategori Layanan Dinamis dari Tabel services -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori Layanan *</label>
                     <select name="kategori_layanan" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                        <option value="USG Obstetri Ginekologi">USG Obstetri Ginekologi</option>
-                        <option value="USG 4 Dimensi HD Live">USG 4 Dimensi HD Live</option>
-                        <option value="Persalinan">Persalinan</option>
-                        <option value="Program Hamil">Program Hamil</option>
-                        <option value="Konseling Tumbuh Kembang dan Imunisasi">Konseling Tumbuh Kembang dan Imunisasi</option>
-                        <option value="Klinik Umum Anak">Klinik Umum Anak</option>
-                        <option value="Poli Umum">Poli Umum</option>
+                        <option value="" disabled selected>-- Pilih Kategori Layanan --</option>
+                        @php
+                            $dokterAktif = \App\Models\Doctor::where('status_aktif', 'Aktif')
+                                ->with(['services' => function($q) {
+                                    $q->where('status_layanan', 'Tersedia');
+                                }])->get();
+                        @endphp
+                        @foreach($dokterAktif as $doc)
+                            @if($doc->services->count() > 0)
+                                <optgroup label="{{ $doc->spesialisasi_poli }} ({{ $doc->nama_dokter }})">
+                                    @foreach($doc->services as $srv)
+                                        <option value="{{ $srv->nama_layanan }}">{{ $srv->nama_layanan }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                        @endforeach
                     </select>
                 </div>
 
@@ -225,6 +254,7 @@
                         <option value="Pagi (09:00 - 12:00 WIB) - Sp.OG">Pagi (09:00 - 12:00 WIB) - Sp.OG</option>
                         <option value="Siang (14:00 - 16:00 WIB) - Sp.OG">Siang (14:00 - 16:00 WIB) - Sp.OG</option>
                         <option value="Malam (19:00 - 21:00 WIB) - Sp.OG">Malam (19:00 - 21:00 WIB) - Sp.OG</option>
+                        <option value="Pagi Appointment H-1 (07:00 - 08:00 WIB) - Sp.A">Pagi Appointment H-1 (07:00 - 08:00 WIB) - Sp.A</option>
                         <option value="Sore (15:00 - 18:00 WIB) - Sp.A">Sore (15:00 - 18:00 WIB) - Sp.A</option>
                         <option value="Sore/Malam (16:00 - 20:00 WIB) - Poli Umum">Sore/Malam (16:00 - 20:00 WIB) - Poli Umum</option>
                     </select>
@@ -252,6 +282,8 @@
     </div>
 
     <script>
+        let activeWaPasien = {};
+
         // Toggle Sidebar Responsif di Layar HP/Tablet
         function toggleSidebar() {
             const sidebar = document.getElementById('adminSidebar');
@@ -287,38 +319,61 @@
         }
 
         function openModalWa(btn) {
-            const data = {
+            activeWaPasien = {
                 id: btn.dataset.id,
-                nama: btn.dataset.nama,
-                no_wa: btn.dataset.wa,
-                layanan: btn.dataset.layanan,
-                dokter: btn.dataset.dokter,
-                tanggal: btn.dataset.tanggal,
-                sesi: btn.dataset.sesi,
-                jenis: btn.dataset.jenis
+                nama: btn.dataset.nama || '',
+                no_wa: btn.dataset.wa || '',
+                layanan: btn.dataset.layanan || '',
+                dokter: btn.dataset.dokter || '',
+                tanggal: btn.dataset.tanggal || '',
+                sesi: btn.dataset.sesi || '',
+                jenis: btn.dataset.jenis || 'Umum'
             };
 
-            document.getElementById('wa_reservation_id').value = data.id;
-            document.getElementById('wa_nama_pasien').innerText = data.nama;
-            document.getElementById('wa_nomor_hp').value = data.no_wa;
-            document.getElementById('wa_jenis_pesan').value = data.jenis;
-            document.getElementById('wa_badge_jenis').innerText = data.jenis;
+            document.getElementById('wa_reservation_id').value = activeWaPasien.id;
+            document.getElementById('wa_nama_pasien').innerText = activeWaPasien.nama;
+            document.getElementById('wa_nomor_hp').value = activeWaPasien.no_wa;
+            document.getElementById('wa_jenis_pesan').value = activeWaPasien.jenis;
+            document.getElementById('wa_badge_jenis').innerText = activeWaPasien.jenis;
 
-            let template = '';
-            if (data.jenis === 'Jadwal Kontrol (H-1)') {
-                const hariIniStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                const waktuKunjungan = (data.tanggal === hariIniStr) ? 'hari ini' : 'besok';
-
-                template = `Halo Ibu/Bapak *${data.nama}*,\n\nMengingatkan jadwal kunjungan/kontrol Anda ${waktuKunjungan} di *Klinik Utama Astina Purwokerto*:\n• Layanan: ${data.layanan}\n• Dokter: ${data.dokter}\n• Tanggal: ${data.tanggal}\n• Sesi: ${data.sesi}\n\nMohon konfirmasi kehadirannya ya. Terima kasih, sehat selalu.`;
-            } else if (data.jenis === 'Follow-up (H+1)') {
-                template = `Halo Ibu/Bapak *${data.nama}*,\n\nKami dari *Klinik Utama Astina Purwokerto* ingin menanyakan kondisi kesehatan Ibu/Anak setelah pemeriksaan *${data.layanan}* kemarin bersama *${data.dokter}*.\n\nApakah ada keluhan yang dirasakan saat ini? Silakan balas pesan ini jika membutuhkan konsultasi lanjutan.`;
-            } else {
-                template = `Halo Ibu/Bapak *${data.nama}*,\n\nReservasi Anda di *Klinik Utama Astina Purwokerto* telah kami terima untuk:\n• Layanan: ${data.layanan}\n• Dokter: ${data.dokter}\n• Jadwal: ${data.tanggal} (${data.sesi})\n\nSilakan datang 15 menit sebelum sesi dimulai. Terima kasih.`;
+            // Cocokkan kategori template dari database dengan tombol yang diklik
+            const selectTpl = document.getElementById('wa_pilih_template');
+            let targetKategori = 'Umum';
+            if (activeWaPasien.jenis.includes('Konfirmasi')) {
+                targetKategori = 'Konfirmasi';
+            } else if (activeWaPasien.jenis.includes('H-1')) {
+                targetKategori = 'Pengingat H-1';
+            } else if (activeWaPasien.jenis.includes('H+1')) {
+                targetKategori = 'Follow-Up H+1';
             }
 
-            document.getElementById('wa_isi_pesan').value = template;
+            for (let i = 0; i < selectTpl.options.length; i++) {
+                if (selectTpl.options[i].getAttribute('data-kategori') === targetKategori) {
+                    selectTpl.selectedIndex = i;
+                    break;
+                }
+            }
+
+            terapkanTemplateWa();
+
             document.getElementById('modalWaCrm').classList.remove('hidden');
             document.getElementById('modalWaCrm').classList.add('flex');
+        }
+
+        function terapkanTemplateWa() {
+            const selectTpl = document.getElementById('wa_pilih_template');
+            const selectedOption = selectTpl.options[selectTpl.selectedIndex];
+            let template = selectedOption ? selectedOption.getAttribute('data-isi') : '';
+
+            // Replace placeholder dinamis dengan data pasien yang dipilih
+            template = template
+                .replace(/\{nama_pasien\}/g, activeWaPasien.nama)
+                .replace(/\{kategori_layanan\}/g, activeWaPasien.layanan)
+                .replace(/\{dokter\}/g, activeWaPasien.dokter)
+                .replace(/\{tanggal_kunjungan\}/g, activeWaPasien.tanggal)
+                .replace(/\{sesi_jam\}/g, activeWaPasien.sesi);
+
+            document.getElementById('wa_isi_pesan').value = template;
         }
 
         function closeModalWa() {
@@ -326,7 +381,7 @@
             document.getElementById('modalWaCrm').classList.remove('flex');
         }
 
-        // Eksekusi AJAX Kirim WA Satu Klik tanpa Reload
+        // Eksekusi AJAX Kirim WA Satu Klik + Buka WhatsApp Web
         document.getElementById('formKirimWa').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnSubmitWa');
@@ -362,6 +417,11 @@
 
                     closeModalWa();
                     showToast(result.message);
+
+                    // Buka WhatsApp Web di tab baru jika link dikembalikan oleh controller
+                    if (result.wa_url) {
+                        window.open(result.wa_url, '_blank');
+                    }
                 } else {
                     alert(result.message || 'Terjadi kesalahan saat mengirim pesan.');
                 }
