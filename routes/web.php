@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CrmController;
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\ServiceController;
 
 // Halaman Publik (Form Pendaftaran Pasien Mandiri & Terima Kasih)
 Route::get('/', [PublicController::class, 'index'])->name('pendaftaran.form');
@@ -17,27 +18,37 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Halaman Admin & WhatsApp CRM (Wajib Login)
-Route::middleware('auth')->prefix('admin')->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-    Route::get('/verifikasi', [AdminController::class, 'verifikasi'])->name('admin.verifikasi');
-    Route::post('/verifikasi/{id}', [AdminController::class, 'konfirmasiPasien'])->name('admin.verifikasi.konfirmasi');
-    
-    Route::get('/jadwal-kontrol', [AdminController::class, 'jadwalKontrol'])->name('admin.kontrol');
-    Route::get('/follow-up', [AdminController::class, 'followUp'])->name('admin.followup');
-    Route::get('/data-pasien', [AdminController::class, 'dataPasien'])->name('admin.pasien');
-    Route::post('/tambah-pasien', [AdminController::class, 'tambahPasien'])->name('admin.pasien.store');
+// Semua Route di Bawah Ini Wajib Login Admin
+Route::middleware('auth')->group(function () {
 
-    // Update & Delete Data Pasien
-    Route::put('/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
-    Route::delete('/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
+    // Halaman Admin & WhatsApp CRM (URL diawali /admin/...)
+    Route::prefix('admin')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+        Route::get('/verifikasi', [AdminController::class, 'verifikasi'])->name('admin.verifikasi');
+        Route::post('/verifikasi/{id}', [AdminController::class, 'konfirmasiPasien'])->name('admin.verifikasi.konfirmasi');
 
-    // Endpoint WhatsApp CRM One-Click (AJAX dari Pop-up)
-    Route::post('/crm/send-wa', [CrmController::class, 'sendWhatsapp'])->name('admin.crm.send');
-});
+        Route::get('/jadwal-kontrol', [AdminController::class, 'jadwalKontrol'])->name('admin.kontrol');
+        Route::get('/follow-up', [AdminController::class, 'followUp'])->name('admin.followup');
+        Route::get('/data-pasien', [AdminController::class, 'dataPasien'])->name('admin.pasien');
+        Route::post('/tambah-pasien', [AdminController::class, 'tambahPasien'])->name('admin.pasien.store');
 
-// CRUD Data Dokter (Anggota 1)
+        // Update & Delete Data Pasien
+        Route::put('/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
+        Route::delete('/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
+
+        // Endpoint WhatsApp CRM One-Click (AJAX dari Pop-up)
+        Route::post('/crm/send-wa', [CrmController::class, 'sendWhatsapp'])->name('admin.crm.send');
+    });
+
+    // CRUD Data Dokter (Anggota 1 - URL: /dokter & /dokter/{id})
     Route::get('/dokter', [DoctorController::class, 'index'])->name('admin.dokter.index');
     Route::post('/dokter', [DoctorController::class, 'store'])->name('admin.dokter.store');
     Route::put('/dokter/{id}', [DoctorController::class, 'update'])->name('admin.dokter.update');
     Route::delete('/dokter/{id}', [DoctorController::class, 'destroy'])->name('admin.dokter.destroy');
+
+    // CRUD Data Layanan (Anggota 2 - URL: /layanan & /layanan/{id})
+    Route::get('/layanan', [ServiceController::class, 'index'])->name('admin.layanan.index');
+    Route::post('/layanan', [ServiceController::class, 'store'])->name('admin.layanan.store');
+    Route::put('/layanan/{id}', [ServiceController::class, 'update'])->name('admin.layanan.update');
+    Route::delete('/layanan/{id}', [ServiceController::class, 'destroy'])->name('admin.layanan.destroy');
+});
