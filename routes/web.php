@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CrmController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\CrmTemplateController;
 
 // Halaman Publik (Form Pendaftaran Pasien Mandiri & Terima Kasih)
 Route::get('/', [PublicController::class, 'index'])->name('pendaftaran.form');
@@ -51,4 +52,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/layanan', [ServiceController::class, 'store'])->name('admin.layanan.store');
     Route::put('/layanan/{id}', [ServiceController::class, 'update'])->name('admin.layanan.update');
     Route::delete('/layanan/{id}', [ServiceController::class, 'destroy'])->name('admin.layanan.destroy');
+
+    // CRUD Template Pesan WhatsApp CRM (Anggota 4)
+    Route::get('/template-crm', [CrmTemplateController::class, 'index'])->name('admin.template.index');
+    Route::post('/template-crm', [CrmTemplateController::class, 'store'])->name('admin.template.store');
+    Route::put('/template-crm/{id}', [CrmTemplateController::class, 'update'])->name('admin.template.update');
+    Route::delete('/template-crm/{id}', [CrmTemplateController::class, 'destroy'])->name('admin.template.destroy');
 });
