@@ -27,9 +27,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/data-pasien', [AdminController::class, 'dataPasien'])->name('admin.pasien');
     Route::post('/tambah-pasien', [AdminController::class, 'tambahPasien'])->name('admin.pasien.store');
 
+    // Update & Delete Data Pasien
+    Route::put('/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
+    Route::delete('/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
+
     // Endpoint WhatsApp CRM One-Click (AJAX dari Pop-up)
     Route::post('/crm/send-wa', [CrmController::class, 'sendWhatsapp'])->name('admin.crm.send');
-
-    Route::put('/admin/pasien/{id}', [AdminController::class, 'updatePasien'])->name('admin.pasien.update');
-Route::delete('/admin/pasien/{id}', [AdminController::class, 'deletePasien'])->name('admin.pasien.delete');
 });
