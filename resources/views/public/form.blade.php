@@ -47,46 +47,17 @@
                     <select name="kategori_layanan" required
                         class="w-full px-3.5 sm:px-4 py-2.5 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-[#C58B0F]">
                         <option value="" disabled selected>-- Pilih Kategori Layanan --</option>
-                        <optgroup label="Spesialis Kandungan (dr. Iwan Irawan, Sp.OG)">
-                            <option value="USG Obstetri Ginekologi">USG Obstetri Ginekologi</option>
-                            <option value="USG Skrining Kelainan Kongenital Janin">USG Skrining Kelainan Kongenital Janin</option>
-                            <option value="USG 4 Dimensi HD Live">USG 4 Dimensi HD Live</option>
-                            <option value="Persalinan">Persalinan</option>
-                            <option value="Pelayanan KB">Pelayanan KB</option>
-                            <option value="Penanganan Kehamilan Risiko Tinggi">Penanganan Kehamilan Risiko Tinggi</option>
-                            <option value="Program Hamil">Program Hamil</option>
-                            <option value="Kontrasepsi Haji dan Umroh">Kontrasepsi Haji dan Umroh</option>
-                            <option value="Pelayanan Vaksin HPV">Pelayanan Vaksin HPV</option>
-                            <option value="Pelayanan Vaksin Influenza Ibu Hamil">Pelayanan Vaksin Influenza Ibu Hamil</option>
-                            <option value="Screening Ca Cervix">Screening Ca Cervix</option>
-                        </optgroup>
-                        <optgroup label="Spesialis Anak (dr. Andita Delifauzan Syabana, Sp.A)">
-                            <option value="Pelayanan Perinatologi / Neonatus">Pelayanan Perinatologi / Neonatus</option>
-                            <option value="Konseling Tumbuh Kembang dan Imunisasi">Konseling Tumbuh Kembang dan Imunisasi</option>
-                            <option value="Konseling Gizi, Nutrisi dan Alergi">Konseling Gizi, Nutrisi dan Alergi</option>
-                            <option value="Klinik Umum Anak">Klinik Umum Anak</option>
-                        </optgroup>
-                        <optgroup label="Poli Umum (dr. Umi Fatmah)">
-                            <option value="Poli Umum">Poli Umum</option>
-                        </optgroup>
+                        @foreach($doctors as $doc)
+                            @if($doc->services->count() > 0)
+                                <optgroup label="{{ $doc->spesialisasi_poli }} ({{ $doc->nama_dokter }})">
+                                    @foreach($doc->services as $srv)
+                                        <option value="{{ $srv->nama_layanan }}">{{ $srv->nama_layanan }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                        @endforeach
                     </select>
                 </div>
-            </div>
-
-            <!-- Pilihan Dokter Dinamis dari Database (CRUD Anggota 1) -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                    Pilih Dokter & Jadwal Praktik <span class="text-red-500">*</span>
-                </label>
-                <select name="dokter" required
-                    class="w-full px-3.5 sm:px-4 py-2.5 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-[#C58B0F]">
-                    <option value="" disabled selected>-- Pilih Dokter Praktik --</option>
-                    @foreach($doctors as $doc)
-                        <option value="{{ $doc->nama_dokter }}">
-                            {{ $doc->nama_dokter }} — {{ $doc->spesialisasi_poli }} ({{ $doc->jadwal_praktik }})
-                        </option>
-                    @endforeach
-                </select>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

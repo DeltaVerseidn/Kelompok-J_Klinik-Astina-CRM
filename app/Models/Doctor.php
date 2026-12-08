@@ -15,4 +15,9 @@ class Doctor extends Model
         'jadwal_praktik',
         'status_aktif',
     ];
+
+    public function services()
+    {
+        return $this->hasMany(Service::class);
+    }
 }
