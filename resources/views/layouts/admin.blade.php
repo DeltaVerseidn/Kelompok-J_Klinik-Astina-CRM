@@ -55,6 +55,12 @@
                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.pasien') ? 'bg-[#7A6228] text-[#FACC15] border border-[#C58B0F]' : 'text-slate-200 hover:bg-slate-800' }}">
                     <span>🗄️</span> Data Pasien
                 </a>
+
+                <a href="{{ route('admin.dokter.index') }}"
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.dokter.*') ? 'bg-[#7A6228] text-[#FACC15] border border-[#C58B0F]' : 'text-slate-200 hover:bg-slate-800' }}">
+                    <span>🩺</span> Data Dokter
+                </a>
+
             </nav>
         </div>
 
